@@ -1,0 +1,32 @@
+# nvdriver on an RTX 3050, serving Gemma 4 E2B with llama.cpp
+
+nvdriver (`nvidia_rs.ko`, [github.com/nvdriver/nvdriver](https://github.com/nvdriver/nvdriver)) is a clean-room Rust
+kernel driver for NVIDIA GPUs. This repository holds every script, raw result and report from testing it against
+NVIDIA's own 615.78.08 driver on one RTX 3050 OEM. The workload is Gemma 4 E2B (exact Q4_0 GGUF), served by llama.cpp
+with its exact Q4_0 MTP drafter.
+
+**Write-up: [ARTICLE.md](ARTICLE.md).** Status: work in progress. A GSM8K/BFCL accuracy run with
+`--backend-sampling` is running, and the items listed in the article's Scope paragraph are not measured yet.
+
+| run | question | headline |
+| --- | --- | --- |
+| [`runs/nvdriver-3050oem`](runs/nvdriver-3050oem/REPORT.md) | nvdriver against stock, separate boots | 110.5 / 152.3 against 110.0 / 151.3 tok/s, 72 of 72 responses identical |
+| [`runs/nvdriver-p2-3050oem`](runs/nvdriver-p2-3050oem/REPORT.md) | `disable_cuda_p2=1` | 1.018x without the drafter, P0 at 7000 MHz against P2 at 6800 |
+| [`runs/nvdriver-memoc-3050oem`](runs/nvdriver-memoc-3050oem/REPORT.md) | memory clock offset | +2000: 1.086x; clean at +2250, every answer changes at +2500 |
+| [`runs/nvdriver-coreoc-3050oem`](runs/nvdriver-coreoc-3050oem/REPORT.md) | core clock offset | +200: prompt 1.06x, generation 1.02x |
+| [`runs/deepdive-3050oem`](runs/deepdive-3050oem/REPORT.md) | both drivers in one boot; where a token's time goes; `--backend-sampling` | drivers level within 3% / 0.6%; `--backend-sampling` 1.117x with the drafter; all settings 1.151x stock |
+
+## Hardware and software
+
+RTX 3050 OEM (GA106, 8 GB, PCIe gen3 x8 link), i7-5820K, Debian sid, kernel 7.4.0-rc7 with Rust, llama.cpp
+`d1044bc82`, nvdriver `0a5f658` with NVIDIA 580.178.04 userspace, NVIDIA 615.78.08 open kernel module built against
+the same kernel tree.
+
+## Running the scripts
+
+The scripts were run from the rig directory `local-llamacpp-3050oem-2b-q4_0` of a private repository, and read
+the model paths and serving flags from that rig's `tpu.env` three directories up (`MODEL_PATH`, `SPEC_DRAFT_MODEL`,
+`LLAMA_SERVER_BIN`, `OVERRIDE_TENSORS=per_layer_token_embd\.weight=CUDA0`). Put an equivalent `tpu.env` there to rerun
+them. `switch.sh` hard-codes the GPU's PCI address (`0000:01:00.0`) and the build paths used on this machine.
+
+Nsight Systems trace files (`*.nsys-rep`) are not included: they record the profiled process's environment.
