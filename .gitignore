@@ -2,3 +2,5 @@
 *.sqlite
 __pycache__/
 lat2
+overnight/state
+overnight/log.txt
