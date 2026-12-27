@@ -9,3 +9,5 @@ Dev.to is here: https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-
 Medium is here: https://medium.com/@xbill999/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-029fc30b7777
 
 Substack is here: https://xbill9.substack.com/p/build-a-rust-gpu-driver-and-serve
+
+My LinkedIn post is here: https://www.linkedin.com/feed/update/urn:li:activity:7542779017695858689/
