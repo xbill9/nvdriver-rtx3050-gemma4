@@ -10,6 +10,6 @@ What is in it:
 - 🟢 NVIDIA's own driver loaded again afterwards, without a reboot.
 
 dev.to (Google Developer Experts): https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh
-Medium: PENDING
-Substack: PENDING
+Medium: https://medium.com/@xbill999/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-029fc30b7777
+Substack: https://xbill9.substack.com/p/build-a-rust-gpu-driver-and-serve
 GitHub: https://github.com/xbill9/nvdriver-rtx3050-gemma4
