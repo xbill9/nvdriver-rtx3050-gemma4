@@ -1,0 +1,55 @@
+# nvdriver setup on the RTX 3050 OEM, 2026-12-22, kernel 7.4.0-rc7-xbill-hsw-nova+.
+# Excerpts copied verbatim from the session log of that day; "..." marks a cut.
+
+## build: make -j12 modules KERNEL_SOURCES=$HOME/linux-nova   (nvdriver 0a5f658, rustc 1.100.0)
+real	1m35.361s
+rc=0
+{"passed": true, "checks": {"data_relocation_targets_resolve_to_instructions": true, "module_present": true, ...
+-rw-rw-r-- 1 xbill xbill  1163232 Dec 22 20:05 kernel-open/nvidia_rs_drm.ko
+-rw-rw-r-- 1 xbill xbill 18899536 Dec 22 20:05 kernel-open/nvidia_rs.ko
+-rw-rw-r-- 1 xbill xbill  1943152 Dec 22 20:05 kernel-open/nvidia_rs_modeset.ko
+-rw-rw-r-- 1 xbill xbill   245712 Dec 22 20:05 kernel-open/nvidia_rs_peermem.ko
+version:        0.4.0
+vermagic:       7.4.0-rc7-xbill-hsw-nova+ SMP preempt mod_unload
+
+## extract: sh NVIDIA-Linux-x86_64-580.178.04.run --extract-only --target ~/nvidia-run/580.178.04
+gsp_ga10x.bin
+gsp_tu10x.bin
+libcuda.so.580.178.04
+libnvidia-ml.so.580.178.04
+nvidia-smi
+
+## load: sudo insmod kernel-open/nvidia_rs.ko runtime_engines=1 'pci_target=*'
+insmod-rc=0
+	Kernel driver in use: nvidia_rs
+[ 3364.633291] nvidia_rs 0000:01:00.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+[ 3364.633338] nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)
+
+## cudatest.py without the 580 ptxjitcompiler link: libcuda 580 picks up the system's 615.78.08 library
+Segmentation fault
+traps: python3[11241] general protection fault ip:7f92235554a0 sp:7fff7938c1b0 error:0 in libnvidia-ptxjitcompiler.so.615.78.08[19554a0,7f9221e20000+173b000]
+
+## cudatest.py with it
+driver API 13000, NVIDIA GeForce RTX 3050 OEM, 7839 MiB, sm_86
+vadd 16777216 floats: 0.963 ms/launch, 209.0 GB/s effective
+checked 16777216 results, mismatches: 0
+rc=0
+
+# 2026-12-26: the same nvdriver commit against a Linux source tree at a79543c10b20 (7.5 merge window) stops with
+nvidia/rmapi_node.c:2288:6: error: 'const struct proc_ops' has no member named 'proc_write'; did you mean 'proc_write_buf'?
+
+# 2026-12-26: the guide's steps run in order on kernel 7.4.0-rc7-xbill-hsw+, in an empty home directory.
+# rustup and the hf CLI were already installed. The kernel source was exported at f6d1bb828be5.
+step 1   rustc 1.100.0 (0ef1bc386 2026-11-09)
+step 2   real 2m0.229s with -j6 beside another build; "passed": true; vermagic 7.4.0-rc7-xbill-hsw+
+step 3   NVIDIA-Linux-x86_64-580.178.04.run: OK
+step 5   rmmod nvidia_uvm nvidia_drm nvidia_modeset nvidia: rc=0
+step 6   Kernel driver in use: nvidia_rs
+[68171.868589] nvidia_rs 0000:01:00.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+[68171.868645] nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)
+step 7   NVIDIA GeForce RTX 3050 OEM, 580.178.04, P0, 2100 MHz, 7001 MHz, 120.00 W
+step 8   vadd 16777216 floats: 0.963 ms/launch, 209.1 GB/s effective; checked 16777216 results, mismatches: 0
+step 9   llama-server version: 0.7.0-dev (build 11699, commit 7182ef71e); real 10m18.020s with -j10
+step 10  both sha256 OK
+step 11  2772 MiB; step 13 2852 MiB (server-plain.log, server-draft.log, reply-fresh-*.txt)
+back     unbind, rmmod nvidia_rs, modprobe nvidia-drm nvidia-uvm: NVIDIA GeForce RTX 3050 OEM, 615.78.08, P0
