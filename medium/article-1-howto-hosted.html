@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050, Step by Step</title>
+  <meta name="description" content="Build nvdriver, a clean-room Rust kernel driver for NVIDIA GPUs, load it on an 8 GB RTX 3050 beside NVIDIA&#x27;s own 580 libraries, and serve Gemma 4 E2B on it with llama.cpp." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>nvdriver (<code>nvidia_rs.ko</code>) is a clean-room, open-source
+Linux kernel driver for NVIDIA GPUs, written in Rust. It takes the place
+of NVIDIA's kernel module and runs NVIDIA's own unmodified libraries on
+top: <code>libcuda.so</code>, <code>nvidia-smi</code>, and the CUDA
+programs built for them.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/devto-cover.708fa03f.jpg" alt="Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050, Step by Step" /></figure>
+<p>This article provides a step by step guide to building nvdriver,
+loading it on an 8 GB RTX 3050, and serving Gemma 4 E2B on it with
+llama.cpp. Nothing is installed over the system's NVIDIA driver, so a
+reboot goes back to it.</p>
+<p>This is the first article in a series. The benchmarks against
+NVIDIA's own driver are in the next one.</p>
+<p><a
+href="https://github.com/xbill9/nvdriver-rtx3050-gemma4">https://github.com/xbill9/nvdriver-rtx3050-gemma4</a></p>
+<hr />
+<h4 id="what-runs-where">What Runs Where?</h4>
+<p>A CUDA program goes through four layers. nvdriver replaces one of
+them:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-1-howto-table-1.png"
+alt="Table: layer, used here, from" /></p>
+<p>The version number matters. On this card (GA106, Ampere) nvdriver
+talks to the GPU firmware's 580.178.04 interface, so the firmware and
+the libraries both have to be 580.178.04, whatever NVIDIA version the
+system has installed.</p>
+<p>The machine:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-1-howto-table-2.png"
+alt="Table: GPU, CPU and memory, System, nvdriver" /></p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An NVIDIA GPU on nvdriver's <a
+href="https://github.com/nvdriver/nvdriver#gpu-support-matrix">support
+matrix</a></li>
+<li>Root access, and a way in that needs no monitor on that GPU, such as
+SSH</li>
+<li>The headers or source tree of the kernel you are running</li>
+<li><code>git</code>, <code>gcc</code>, <code>make</code>,
+<code>python3</code> and <code>curl</code></li>
+<li>The CUDA toolkit and <code>cmake</code>, to build llama.cpp</li>
+<li>Secure Boot off, or your own module-signing key enrolled</li>
+</ul>
+<hr />
+<h4 id="step-1--install-the-rust-toolchain">Step 1 — Install the Rust
+Toolchain</h4>
+<p>nvdriver pins its compiler in <code>rust-toolchain.toml</code>: Rust
+1.100.0 with the bare-metal <code>x86_64-unknown-none</code> target.
+Install <code>rustup</code>, clone the repository, and check out the
+commit used here:</p>
+<pre class="bash"><code>curl --proto &#39;=https&#39; --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source &quot;$HOME/.cargo/env&quot;
+ 
+git clone https://github.com/nvdriver/nvdriver.git ~/nvdriver
+cd ~/nvdriver
+git checkout 0a5f658
+rustup toolchain install</code></pre>
+<p>Inside the repository, <code>rustc</code> is now the pinned
+version:</p>
+<pre class="plaintext"><code>$ rustc --version
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+$ rustup target list --installed
+x86_64-unknown-linux-gnu
+x86_64-unknown-none</code></pre>
+<hr />
+<h4 id="step-2--build-the-kernel-module">Step 2 — Build the Kernel
+Module</h4>
+<pre class="bash"><code>make -j12 modules</code></pre>
+<p>This builds against <code>/lib/modules/$(uname -r)/build</code>. For
+a kernel source tree somewhere else, name it:</p>
+<pre class="bash"><code>make -j12 modules KERNEL_SOURCES=$HOME/linux-7.4-rc7</code></pre>
+<p>The build took 1 minute 35 seconds on this six-core CPU. It ends by
+checking the finished module for things kernel code must not contain,
+such as floating-point registers, and prints
+<code>"passed": true</code>. Four modules come out, and serving a model
+needs only <code>nvidia_rs.ko</code>:</p>
+<pre class="plaintext"><code>$ ls -la kernel-open/*.ko
+-rw-rw-r-- 1 xbill xbill  1102880 Dec 26 09:34 kernel-open/nvidia_rs_drm.ko
+-rw-rw-r-- 1 xbill xbill 18808168 Dec 26 09:34 kernel-open/nvidia_rs.ko
+-rw-rw-r-- 1 xbill xbill  1912688 Dec 26 09:34 kernel-open/nvidia_rs_modeset.ko
+-rw-rw-r-- 1 xbill xbill   244808 Dec 26 09:34 kernel-open/nvidia_rs_peermem.ko</code></pre>
+<hr />
+<h4 id="mag_right-tip-match-the-source-tree-to-the-running-kernel">🔎
+Tip: Match the Source Tree to the Running Kernel</h4>
+<p>The module loads only on the kernel it was built for. Compare its
+<code>vermagic</code> with <code>uname -r</code>:</p>
+<pre class="plaintext"><code>$ /sbin/modinfo kernel-open/nvidia_rs.ko | grep -E &quot;^(vermagic|version)&quot;
+version:        0.4.0
+vermagic:       7.4.0-rc7-xbill-hsw+ SMP preempt mod_unload
+$ uname -r
+7.4.0-rc7-xbill-hsw+</code></pre>
+<p>This matters most with a self-built kernel, where <code>build</code>
+is a link to a git tree that may have moved on since. Commit
+<code>0a5f658</code> builds on 7.4.0-rc7. On source from the 7.5 merge
+window it stops with this error, because a kernel structure changed:</p>
+<pre class="plaintext"><code>error: &#39;const struct proc_ops&#39; has no member named &#39;proc_write&#39;; did you mean &#39;proc_write_buf&#39;?</code></pre>
+<hr />
+<h4 id="step-3--unpack-nvidias-58017804-libraries">Step 3 — Unpack
+NVIDIA's 580.178.04 Libraries</h4>
+<p>Download NVIDIA's installer and extract it without installing it:</p>
+<pre class="bash"><code>mkdir -p ~/nvidia-run &amp;&amp; cd ~/nvidia-run
+V=580.178.04
+curl -O https://download.nvidia.com/XFree86/Linux-x86_64/$V/NVIDIA-Linux-x86_64-$V.run
+curl -O https://download.nvidia.com/XFree86/Linux-x86_64/$V/NVIDIA-Linux-x86_64-$V.run.sha256sum
+sha256sum -c NVIDIA-Linux-x86_64-$V.run.sha256sum
+sh NVIDIA-Linux-x86_64-$V.run --extract-only --target ~/nvidia-run/$V</code></pre>
+<p>Then make a directory of links with the names programs look for:</p>
+<pre class="bash"><code>L=~/nvidia-run/580lib; mkdir -p $L
+for f in libcuda libnvidia-ml libnvidia-ptxjitcompiler libnvidia-nvvm libnvidia-gpucomp; do
+  ln -sf ~/nvidia-run/$V/$f.so.$V $L/$f.so.1
+done
+ln -sf $L/libcuda.so.1 $L/libcuda.so
+ln -sf $L/libnvidia-ml.so.1 $L/libnvidia-ml.so</code></pre>
+<hr />
+<h4 id="mag_right-tip-link-the-jit-compiler-too">🔎 Tip: Link the JIT
+Compiler Too</h4>
+<p><code>libcuda</code> loads <code>libnvidia-ptxjitcompiler</code> when
+a program compiles GPU code at run time. Without the 580 link, it picks
+up the system's version and crashes. On this machine that was
+615.78.08:</p>
+<pre class="plaintext"><code>traps: python3[11241] general protection fault ... in libnvidia-ptxjitcompiler.so.615.78.08</code></pre>
+<p>All five links in Step 3 keep every library at one version.</p>
+<hr />
+<h4 id="step-4--install-the-gpu-firmware">Step 4 — Install the GPU
+Firmware</h4>
+<p>The card runs its own firmware, which the driver loads at start. It
+is one 75 MB file from the same installer:</p>
+<pre class="bash"><code>sudo install -d -m 755 /lib/firmware/nvidia/580.178.04
+sudo install -m 644 ~/nvidia-run/580.178.04/firmware/gsp_ga10x.bin /lib/firmware/nvidia/580.178.04/</code></pre>
+<p>The path carries the version number, so it sits beside any other
+NVIDIA firmware on the system. This is the only file the guide adds
+outside your home directory.</p>
+<hr />
+<h4 id="step-5--free-the-gpu">Step 5 — Free the GPU</h4>
+<p>One driver can hold the card at a time. Do this over SSH, since the
+screen attached to this GPU can go dark.</p>
+<p>Stop the desktop and anything using CUDA, then unload the current
+driver. For NVIDIA's own modules:</p>
+<pre class="bash"><code>sudo rmmod nvidia_uvm nvidia_drm nvidia_modeset nvidia</code></pre>
+<p><code>rmmod</code> names any module that is not loaded, and that
+message is safe to ignore. A module that is "in use" still has a program
+on it.</p>
+<p>On a UEFI machine the boot console may also hold part of the card's
+memory. Release it if it is there:</p>
+<pre class="bash"><code>F=/sys/bus/platform/drivers/efi-framebuffer
+[ -e $F/efi-framebuffer.0 ] &amp;&amp; echo efi-framebuffer.0 | sudo tee $F/unbind</code></pre>
+<p>Check that the card has no driver. This should print nothing:</p>
+<pre class="bash"><code>lspci -k -s 01:00.0 | grep &#39;in use&#39;</code></pre>
+<p><code>01:00.0</code> is this machine's address for the GPU.
+<code>lspci | grep -i nvidia</code> shows yours.</p>
+<hr />
+<h4 id="step-6--load-the-rust-driver">Step 6 — Load the Rust Driver</h4>
+<pre class="bash"><code>cd ~/nvdriver
+sudo insmod kernel-open/nvidia_rs.ko runtime_engines=1 &#39;pci_target=*&#39;</code></pre>
+<p><code>runtime_engines=1</code> turns on the parts CUDA needs, and
+<code>pci_target=*</code> lets the driver take any supported NVIDIA card
+it finds. The card now belongs to the Rust driver:</p>
+<pre class="plaintext"><code>$ lspci -k -s 01:00.0 | grep &#39;in use&#39;
+    Kernel driver in use: nvidia_rs
+$ sudo dmesg | grep nvidia_rs | tail -2
+[68171.868589] nvidia_rs 0000:01:00.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+[68171.868645] nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)</code></pre>
+<p>nvdriver creates device files under its own names. A script from the
+repository maps them to the <code>/dev/nvidia*</code> names that
+NVIDIA's libraries open:</p>
+<pre class="bash"><code>sudo bash tools/bind_dev_nodes.sh --bind</code></pre>
+<hr />
+<h4 id="step-7--check-it-with-nvidia-smi">Step 7 — Check It With
+nvidia-smi</h4>
+<p>Point this shell at the 580 tools and libraries. Every command from
+here on runs in the same shell:</p>
+<pre class="bash"><code>export PATH=~/nvidia-run/580.178.04:$PATH
+export LD_LIBRARY_PATH=~/nvidia-run/580lib</code></pre>
+<p>The first program to open the card starts its firmware:</p>
+<pre class="plaintext"><code>$ nvidia-smi --query-gpu=name,driver_version,pstate,clocks.max.sm,clocks.max.mem,power.limit --format=csv
+name, driver_version, pstate, clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W]
+NVIDIA GeForce RTX 3050 OEM, 580.178.04, P0, 2100 MHz, 7001 MHz, 120.00 W</code></pre>
+<p>That is NVIDIA's own <code>nvidia-smi</code>, reading the card
+through the Rust driver.</p>
+<hr />
+<h4 id="step-8--check-cuda-before-loading-a-model">Step 8 — Check CUDA
+Before Loading a Model</h4>
+<p><code>cudatest.py</code> is a small CUDA check that needs only
+Python. It compiles a GPU program, adds two arrays of 16 million numbers
+on the card, copies the result back, and compares every one with the
+CPU's answer:</p>
+<pre class="plaintext"><code>$ python3 runs/nvdriver-setup-3050oem/cudatest.py ~/nvidia-run/580lib/libcuda.so.1
+driver API 13000, NVIDIA GeForce RTX 3050 OEM, 7839 MiB, sm_86
+vadd 16777216 floats: 0.963 ms/launch, 209.1 GB/s effective
+checked 16777216 results, mismatches: 0</code></pre>
+<p>Zero mismatches means memory, copies, run-time compilation and
+launches all work. The script is in <a
+href="https://github.com/xbill9/nvdriver-rtx3050-gemma4">this article's
+repository</a>.</p>
+<hr />
+<h4 id="step-9--build-llamacpp-with-cuda">Step 9 — Build llama.cpp With
+CUDA</h4>
+<pre class="bash"><code>git clone https://github.com/ggml-org/llama.cpp ~/llama.cpp
+cd ~/llama.cpp &amp;&amp; git checkout 7182ef71e
+cmake -S . -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=86 -DGGML_NATIVE=ON -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j10 --target llama-server</code></pre>
+<p><code>86</code> is the RTX 30 series. Keep a number after
+<code>-j</code>: a bare <code>-j</code> starts an unlimited number of
+CUDA compile jobs and can run the machine out of memory.</p>
+<p>The build took about 10 minutes here. There is nothing specific to
+nvdriver in it. The <code>llama-server</code> used here was built with
+CUDA 13.4 for NVIDIA's driver and ran on nvdriver unchanged. An existing
+CUDA build should be tried first.</p>
+<hr />
+<h4 id="step-10--download-gemma-4-e2b">Step 10 — Download Gemma 4
+E2B</h4>
+<p>Two files: the model, and a small drafter that guesses tokens ahead
+for the model to check:</p>
+<pre class="bash"><code>pip install -U huggingface_hub
+hf download xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf gemma-4-E2B-it-q4_0-exact.gguf --local-dir ~/models
+hf download xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf --local-dir ~/models</code></pre>
+<p>Check them against the files used here:</p>
+<pre class="bash"><code>cd ~/models &amp;&amp; sha256sum -c &lt;&lt;&#39;SUMS&#39;
+419db9a6bf3bc15d770c85ccf9216827aa88c64fe8f3d72fbe5674f48efe2dc8  gemma-4-E2B-it-q4_0-exact.gguf
+060f5a0158f8120d25137866b90e04e21cd0d2d23de1db7a9cc3b7f00e60bd11  gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf
+SUMS</code></pre>
+<hr />
+<h4 id="step-11--serve-gemma-4-on-the-rust-driver">Step 11 — Serve Gemma
+4 on the Rust Driver</h4>
+<p>In the shell from Step 7:</p>
+<pre class="bash"><code>~/llama.cpp/build/bin/llama-server -m ~/models/gemma-4-E2B-it-q4_0-exact.gguf \
+  --host 127.0.0.1 --port 8099 -ngl 99 -c 8192 -fa 1 --parallel 1 --reasoning off \
+  -ot &#39;per_layer_token_embd\.weight=CUDA0&#39;</code></pre>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-1-howto-table-3.png"
+alt="Table: flag, what it does" /></p>
+<p>The server is ready when it prints:</p>
+<pre class="plaintext"><code>llama_server: model loaded
+llama_server: listening on http://127.0.0.1:8099</code></pre>
+<hr />
+<h4 id="step-12--ask-it-something">Step 12 — Ask It Something</h4>
+<p>From another terminal:</p>
+<pre class="bash"><code>curl -s http://127.0.0.1:8099/v1/chat/completions -H &#39;Content-Type: application/json&#39; -d &#39;{
+  &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;List the planets of the solar system with one fact about each.&quot;}],
+  &quot;max_tokens&quot;: 256, &quot;temperature&quot;: 0}&#39; \
+  | python3 -c &quot;import json,sys; print(json.load(sys.stdin)[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;])&quot;</code></pre>
+<p>The reply begins:</p>
+<pre class="plaintext"><code>Here are the planets of our solar system, in order from the Sun, along with one interesting fact about each:
+ 
+**1. Mercury**
+* **Fact:** Mercury has the most extreme temperature variations in the solar system, with surface temperatures ranging from scorching hot during the day to freezing cold at night.
+ 
+**2. Venus**
+* **Fact:** Venus is the hottest planet in the solar system, even though Mercury is closer to the Sun. This is due to a runaway greenhouse effect caused by its thick, toxic atmosphere.</code></pre>
+<p>Gemma 4 is answering on a GPU run by a Rust kernel driver. The server
+uses 2,772 MiB of the card's 8 GB.</p>
+<hr />
+<h4 id="step-13--turn-on-the-drafter">Step 13 — Turn On the Drafter</h4>
+<p>Stop the server with Ctrl-C and add the drafter to the same
+command:</p>
+<pre class="bash"><code>~/llama.cpp/build/bin/llama-server -m ~/models/gemma-4-E2B-it-q4_0-exact.gguf \
+  --host 127.0.0.1 --port 8099 -ngl 99 -c 8192 -fa 1 --parallel 1 --reasoning off \
+  -ot &#39;per_layer_token_embd\.weight=CUDA0&#39; \
+  -md ~/models/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf \
+  --spec-type draft-mtp -ngld all --spec-draft-n-max 2</code></pre>
+<p>The log names the second model as it loads:</p>
+<pre class="plaintext"><code>common_speculative_init_result: loading draft model &#39;.../models/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf&#39;</code></pre>
+<p>A line saying
+<code>Gemma4Assistant requires ctx_other to be set</code> also appears.
+llama.cpp marks it as normal during memory fitting. With the drafter,
+the server uses 2,852 MiB.</p>
+<hr />
+<h4 id="going-back-to-nvidias-driver">Going Back to NVIDIA's Driver</h4>
+<p>The simple way is a reboot. <code>insmod</code> lasts until the
+machine restarts, and the system's own driver loads as before.</p>
+<p>To unload nvdriver without a reboot, stop the server, remove the
+device files, detach the card, then remove the module:</p>
+<pre class="bash"><code>sudo bash ~/nvdriver/tools/bind_dev_nodes.sh --unbind
+echo 0000:01:00.0 | sudo tee /sys/bus/pci/drivers/nvidia_rs/unbind
+sudo rmmod nvidia_rs</code></pre>
+<p>The module can report "in use" for a short while after the card is
+detached. Wait a few seconds and run <code>rmmod</code> again.</p>
+<p>Then load NVIDIA's own modules:</p>
+<pre class="bash"><code>sudo modprobe nvidia-drm
+sudo modprobe nvidia-uvm</code></pre>
+<p>In a new shell, without the Step 7 paths, the system's driver answers
+again:</p>
+<pre class="plaintext"><code>$ nvidia-smi --query-gpu=name,driver_version,pstate --format=csv,noheader
+NVIDIA GeForce RTX 3050 OEM, 615.78.08, P0</code></pre>
+<hr />
+<h4 id="if-something-goes-wrong">If Something Goes Wrong</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-1-howto-table-4.png"
+alt="Table: symptom, check" /></p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to build a Rust GPU driver and serve
+Gemma 4 with it on an RTX 3050. The key to the solution was keeping
+NVIDIA's libraries and firmware at the one version the driver speaks,
+580.178.04, in a directory of their own. The results were:</p>
+<ul>
+<li>🟢 nvdriver built from source in 1 minute 35 seconds.</li>
+<li>🟢 NVIDIA's own <code>nvidia-smi</code> and <code>libcuda</code> ran
+on it unmodified.</li>
+<li>🟢 The CUDA check returned 16,777,216 results with zero
+mismatches.</li>
+<li>🟢 NVIDIA's own driver loaded again afterwards, without a
+reboot.</li>
+<li>🟢 llama.cpp served Gemma 4 E2B, with and without the drafter, from
+a build made for NVIDIA's driver.</li>
+<li>⚠️ The libraries and firmware must be 580.178.04 on this card.</li>
+<li>⚠️ The kernel source has to match the running kernel.</li>
+</ul>
+<p>Scope: one RTX 3050 OEM in one Debian sid machine, kernel 7.4.0-rc7,
+nvdriver <code>0a5f658</code>, on 2026-12-22 and 2026-12-26. The kernel
+was built with Rust support; nvdriver's install guide asks only for
+kernel headers, and a kernel without Rust support was not tested.
+Display output through nvdriver was not tested.</p>
+<p>The next article puts the two drivers side by side on the same card:
+speed, clock settings, and where the time goes in each token.</p>
+<p>The strategy for serving Gemma 4 on an independent GPU driver was
+validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/nvdriver-rtx3050-gemma4">nvdriver-rtx3050-gemma4
+on GitHub</a></li>
+<li><a href="https://github.com/nvdriver/nvdriver">nvdriver on
+GitHub</a></li>
+<li><a
+href="https://github.com/nvdriver/nvdriver/blob/master/docs/INSTALL.md">nvdriver
+installation guide</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 GGUF of Gemma 4 E2B</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf">Exact
+Q4_0 drafter for Gemma 4 E2B</a></li>
+</ul>
+</body>
+</html>

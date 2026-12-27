@@ -1,0 +1,7 @@
+devto-gde = https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh
+medium = PENDING
+builder = SKIP
+substack = PENDING
+linkedin-article = PENDING
+repo = https://github.com/xbill9/nvdriver-rtx3050-gemma4
+linkedin = PENDING
