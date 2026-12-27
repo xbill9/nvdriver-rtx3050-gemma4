@@ -1,0 +1,109 @@
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success
+0 greedy code 0 110.9 same
+0 greedy code 1 110.5 same
+0 greedy code 2 110.5 same
+0 greedy chat 0 110.4 same
+0 greedy chat 1 110.4 same
+0 greedy chat 2 110.4 same
+0 greedy story 0 110.5 same
+0 greedy story 1 110.5 same
+0 greedy story 2 110.7 same
+0 greedy explain 0 110.7 same
+0 greedy explain 1 110.6 same
+0 greedy explain 2 110.7 same
+0 greedy facts 0 110.7 same
+0 greedy facts 1 110.7 same
+0 greedy facts 2 110.7 same
+0 greedy summary 0 110.8 same
+0 greedy summary 1 110.9 same
+0 greedy summary 2 110.8 same
+0 sampled code 0 110.6 same
+0 sampled chat 0 110.6 same
+0 sampled story 0 110.6 same
+0 sampled explain 0 110.7 same
+0 sampled facts 0 110.6 same
+0 sampled summary 0 110.6 same
+STEP 0 ok
+nvml 1000 set 1000 Success | offset 1000 Success | allowed -2000 6000 Success
+1000 greedy code 0 115.8 same
+1000 greedy code 1 115.6 same
+1000 greedy code 2 115.7 same
+1000 greedy chat 0 115.6 same
+1000 greedy chat 1 115.7 same
+1000 greedy chat 2 115.9 same
+1000 greedy story 0 116.1 same
+1000 greedy story 1 115.9 same
+1000 greedy story 2 115.8 same
+1000 greedy explain 0 115.9 same
+1000 greedy explain 1 116.1 same
+1000 greedy explain 2 116.1 same
+1000 greedy facts 0 116.1 same
+1000 greedy facts 1 116.1 same
+1000 greedy facts 2 116.2 same
+1000 greedy summary 0 116.3 same
+1000 greedy summary 1 116.0 same
+1000 greedy summary 2 116.1 same
+1000 sampled code 0 116.0 same
+1000 sampled chat 0 115.9 same
+1000 sampled story 0 115.9 same
+1000 sampled explain 0 115.9 same
+1000 sampled facts 0 115.8 same
+1000 sampled summary 0 115.9 same
+STEP 1000 ok
+nvml 2000 set 2000 Success | offset 2000 Success | allowed -2000 6000 Success
+2000 greedy code 0 120.5 same
+2000 greedy code 1 120.2 same
+2000 greedy code 2 120.3 same
+2000 greedy chat 0 120.2 same
+2000 greedy chat 1 120.2 same
+2000 greedy chat 2 120.3 same
+2000 greedy story 0 120.3 same
+2000 greedy story 1 120.4 same
+2000 greedy story 2 120.6 same
+2000 greedy explain 0 120.7 same
+2000 greedy explain 1 120.6 same
+2000 greedy explain 2 120.5 same
+2000 greedy facts 0 120.5 same
+2000 greedy facts 1 120.6 same
+2000 greedy facts 2 120.5 same
+2000 greedy summary 0 120.5 same
+2000 greedy summary 1 120.7 same
+2000 greedy summary 2 120.7 same
+2000 sampled code 0 120.6 same
+2000 sampled chat 0 120.5 same
+2000 sampled story 0 120.4 same
+2000 sampled explain 0 120.5 same
+2000 sampled facts 0 120.5 same
+2000 sampled summary 0 120.4 same
+STEP 2000 ok
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success
+0 greedy code 0 110.6 same
+0 greedy code 1 110.4 same
+0 greedy code 2 110.4 same
+0 greedy chat 0 110.5 same
+0 greedy chat 1 110.5 same
+0 greedy chat 2 110.5 same
+0 greedy story 0 110.5 same
+0 greedy story 1 110.5 same
+0 greedy story 2 110.6 same
+0 greedy explain 0 110.7 same
+0 greedy explain 1 110.7 same
+0 greedy explain 2 110.6 same
+0 greedy facts 0 110.7 same
+0 greedy facts 1 110.6 same
+0 greedy facts 2 110.7 same
+0 greedy summary 0 110.8 same
+0 greedy summary 1 110.7 same
+0 greedy summary 2 110.8 same
+0 sampled code 0 110.7 same
+0 sampled chat 0 110.6 same
+0 sampled story 0 110.6 same
+0 sampled explain 0 110.6 same
+0 sampled facts 0 110.7 same
+0 sampled summary 0 110.6 same
+STEP 0 ok
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success
+offset back to 0
+set 0 Success
+offset 0 Success
+allowed -2000 6000 Success
