@@ -23,7 +23,7 @@ push_repo() {  # dir message [paths...]
   fi
   (cd $dir && git add -- "$@" && git commit -qm "$msg
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" && git push -q) || say "commit/push in $dir: nothing to commit or push failed"
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; git pull -q --rebase --autostash && git push -q) || say "commit/push in $dir: nothing to commit or push failed"
 }
 NOVA_ENTRY="gnulinux-advanced-3acc3fbe-0d3d-4f00-89b5-7af4b54b9acf>gnulinux-7.4.0-rc7-xbill-hsw-nova+-advanced-3acc3fbe-0d3d-4f00-89b5-7af4b54b9acf"
 say "start, kernel $(uname -r), state: $(tr '\n' ' ' < $ST 2>/dev/null)"
@@ -85,6 +85,7 @@ if ! done_ B2; then
   push_repo $N "One hour at +2000 memory on nvidia_rs, byte-checked" runs/soak-3050oem
   mark B2
 fi
+for r in $U/gemma4-dev $N; do (cd $r && git pull -q --rebase --autostash && git push -q) || say "final push in $r failed"; done
 mark B3
 sudo systemctl disable nvdriver-overnight.service
 say "all stages done, rebooting to the stock kernel"
