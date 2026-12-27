@@ -10,7 +10,7 @@ it, 1.193x and 1.151x stock as the rig serves today** (110.0 / 151.3).
 
 ## Setup
 
-Kernel `7.4.0-rc7-xbill-hsw-nova+`, llama.cpp `d1044bc82`, the rig's GGUFs and serving flags at `-c 8192
+Kernel `7.4.0-rc7-xbill-hsw-nova+`, llama.cpp `7182ef71e`, the rig's GGUFs and serving flags at `-c 8192
 --parallel 1`. nvdriver `0a5f658` with 580.178.04 userspace. Stock 615.78.08 was built against the same kernel tree
 into `~/nvidia-run/615-nova-build` and loaded with `insmod`; nothing was installed. `switch.sh stock|rs` moves the GPU
 between them. `ab.sh` runs stock, rs, stock, rs, and each arm contains:

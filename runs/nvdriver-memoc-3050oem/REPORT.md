@@ -11,7 +11,7 @@ and 1.032x with it (156.2 against 151.3)**. Every response stayed byte-identical
 ## Setup
 
 One boot of `7.4.0-rc7-xbill-hsw-nova+`, nvdriver `0a5f658` loaded with `runtime_engines=1
-pci_target=* disable_cuda_p2=1`, 580.178.04 userspace, llama.cpp `d1044bc82`, the rig's GGUFs.
+pci_target=* disable_cuda_p2=1`, 580.178.04 userspace, llama.cpp `7182ef71e`, the rig's GGUFs.
 `mem_clk_offset_mhz` is writable while the driver runs. A write of N asks the GSP firmware for
 N/2 MHz on the memory clock nvidia-smi reports: 500 gives `mclk_khz 0x3d090` (250,000 kHz) and a
 maximum of 7251 MHz.

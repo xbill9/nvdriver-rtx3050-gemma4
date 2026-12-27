@@ -5,8 +5,11 @@ kernel driver for NVIDIA GPUs. This repository holds every script, raw result an
 NVIDIA's own 615.78.08 driver on one RTX 3050 OEM. The workload is Gemma 4 E2B (exact Q4_0 GGUF), served by llama.cpp
 with its exact Q4_0 MTP drafter.
 
-**Write-up: [ARTICLE.md](ARTICLE.md).** Status: work in progress. A GSM8K/BFCL accuracy run with
-`--backend-sampling` is running, and the items listed in the article's Scope paragraph are not measured yet.
+**Step by step guide: [ARTICLE-1-HOWTO.md](ARTICLE-1-HOWTO.md)**, published on
+[dev.to](https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh).
+
+**Benchmark write-up: [ARTICLE.md](ARTICLE.md).** Status: work in progress. A GSM8K/BFCL accuracy run with
+`--backend-sampling` is not finished, and the items listed in the article's Scope paragraph are not measured yet.
 
 | run | question | headline |
 | --- | --- | --- |
@@ -19,8 +22,12 @@ with its exact Q4_0 MTP drafter.
 ## Hardware and software
 
 RTX 3050 OEM (GA106, 8 GB, PCIe gen3 x8 link), i7-5820K, Debian sid, kernel 7.4.0-rc7 with Rust, llama.cpp
-`d1044bc82`, nvdriver `0a5f658` with NVIDIA 580.178.04 userspace, NVIDIA 615.78.08 open kernel module built against
+`7182ef71e`, nvdriver `0a5f658` with NVIDIA 580.178.04 userspace, NVIDIA 615.78.08 open kernel module built against
 the same kernel tree.
+
+The llama.cpp commit is the one compiled into the `llama-server` and `llama-bench` binaries, as `bench.json` records it.
+The `env.txt` files name `d1044bc82`: that line was read from the source checkout, which was newer than the build.
+Every run on both drivers used the same `7182ef71e` binaries.
 
 ## Running the scripts
 

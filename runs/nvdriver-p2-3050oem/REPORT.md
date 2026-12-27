@@ -10,7 +10,7 @@ variation.
 ## Setup
 
 One boot of `7.4.0-rc7-xbill-hsw-nova+`, nvdriver `0a5f658` (`nvidia_rs.ko`) with 580.178.04
-userspace, llama.cpp `d1044bc82`, the rig's GGUFs. `run.sh` loads `nvidia_rs` with
+userspace, llama.cpp `7182ef71e`, the rig's GGUFs. `run.sh` loads `nvidia_rs` with
 `runtime_engines=1 pci_target=* disable_cuda_p2=1`, runs `spec_ab.py` from
 `2026-12-22-nvdriver-3050oem` (no drafter / exact Q4_0 drafter at 2 tokens / that drafter again;
 six prompts, greedy ×3 plus one sampled pass, 256 tokens, `-c 8192 --parallel 1`, GPU ≤40 °C per

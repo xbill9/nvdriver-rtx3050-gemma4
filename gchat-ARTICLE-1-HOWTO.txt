@@ -1,0 +1,7 @@
+nvdriver (nvidia_rs.ko) is a clean-room, open-source Linux kernel driver for NVIDIA GPUs, written in Rust. It takes the place of NVIDIA's kernel module and runs NVIDIA's own unmodified libraries on top: libcuda.so, nvidia-smi, and the CUDA programs built for them.
+
+This article provides a step by step guide to building nvdriver, loading it on an 8 GB RTX 3050, and serving Gemma 4 E2B on it with llama.cpp. Nothing is installed over the system's NVIDIA driver, so a reboot goes back to it.
+
+This is the first article in a series. The benchmarks against NVIDIA's own driver are in the next one.
+
+Dev.to is here: https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh

@@ -56,7 +56,7 @@ https://github.com/xbill9/nvdriver-rtx3050-gemma4
 | Kernel | 7.4.0-rc7 with Rust support |
 | Stock driver | NVIDIA 615.78.08 (open kernel module), built against the same kernel |
 | Rust driver | nvdriver `0a5f658` (v0.4.0) with NVIDIA 580.178.04 userspace and firmware |
-| Server | llama.cpp `d1044bc82`, CUDA 13.4 |
+| Server | llama.cpp `7182ef71e`, CUDA 13.4 |
 | Model | Gemma 4 E2B-it QAT, exact Q4_0 GGUF, with Google's E2B assistant drafter as exact Q4_0, 2 drafted tokens |
 
 Every request ran one at a time, with replies of 256 tokens and the prompt cache off. Speeds are the geometric mean over six prompts (code, chat, story, explanation, facts, summary), the median of three greedy runs each.
@@ -287,7 +287,7 @@ The goal of this article was to test a clean-room Rust GPU driver under a real m
 - ⚠️ The memory overclock changed every answer at +2500 without any error.
 - ⚠️ On this card nvdriver needs NVIDIA's 580 userspace, kept apart from the system's 615.
 
-Scope: one RTX 3050 OEM on a PCIe gen3 x8 link, one i7-5820K host, kernel 7.4.0-rc7, llama.cpp `d1044bc82`, nvdriver `0a5f658`, NVIDIA 615.78.08 and 580.178.04 userspace, on 2026-12-22. Gemma 4 E2B in exact Q4_0 with its exact Q4_0 drafter, one request at a time, six prompts, 256-token replies. The overclock steps ran about 3–5 minutes each, a short stability check; no hour-long run yet. Not yet measured: answer quality on GSM8K and BFCL with `--backend-sampling` (running), whether NVIDIA's driver accepts the same memory offset through NVML, nvdriver's generation trace in the same boot, and offsets combined.
+Scope: one RTX 3050 OEM on a PCIe gen3 x8 link, one i7-5820K host, kernel 7.4.0-rc7, llama.cpp `7182ef71e`, nvdriver `0a5f658`, NVIDIA 615.78.08 and 580.178.04 userspace, on 2026-12-22. Gemma 4 E2B in exact Q4_0 with its exact Q4_0 drafter, one request at a time, six prompts, 256-token replies. The overclock steps ran about 3–5 minutes each, a short stability check; no hour-long run yet. Not yet measured: answer quality on GSM8K and BFCL with `--backend-sampling`, whether NVIDIA's driver accepts the same memory offset through NVML, nvdriver's generation trace in the same boot, and offsets combined.
 
 The strategy for testing an independent GPU driver against NVIDIA's own was validated with an incremental step by step approach.
 

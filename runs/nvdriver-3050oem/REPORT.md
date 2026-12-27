@@ -15,7 +15,7 @@ two drivers, sampled ones included.
 
 nvdriver's GA10x path speaks the 580.178.04 GSP-RM interface, so its arm needs 580 userspace;
 the variable is therefore the whole driver stack, kernel module through `libcuda`, not the kernel
-module alone. Everything else is fixed: llama.cpp `d1044bc82` (built against CUDA 13.4, which
+module alone. Everything else is fixed: llama.cpp `7182ef71e` (built against CUDA 13.4, which
 runs on the 580 driver's CUDA 13.0), the rig's GGUFs (sha256 checked against `tpu.env`), and
 `spec_ab.py` from `2026-10-14-drafter-q4exact-3050oem` with three arms: no drafter, the exact
 Q4_0 drafter at 2 drafted tokens, and that drafter again last. Six prompts, greedy ×3 plus one

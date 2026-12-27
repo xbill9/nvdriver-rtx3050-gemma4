@@ -8,7 +8,7 @@ stays byte-identical, and the kernel log gains no Xid or fault line. The limit w
 ## Setup
 
 One boot of `7.4.0-rc7-xbill-hsw-nova+`, nvdriver `0a5f658` with `disable_cuda_p2=1` and
-`mem_clk_offset_mhz=0` (`env.txt`), 580.178.04 userspace, llama.cpp `d1044bc82`, the rig's GGUFs.
+`mem_clk_offset_mhz=0` (`env.txt`), 580.178.04 userspace, llama.cpp `7182ef71e`, the rig's GGUFs.
 `gpc_clk_offset_mhz` is writable while the driver runs. A write of N asks the GSP firmware for N MHz:
 50 gives `gpc_khz 0xc350` (50,000 kHz) and a maximum SM clock of 2145 MHz, up from 2100.
 

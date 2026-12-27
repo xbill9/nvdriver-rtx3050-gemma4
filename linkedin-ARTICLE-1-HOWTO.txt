@@ -1,0 +1,15 @@
+Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050, Step by Step
+
+Build nvdriver, a clean-room Rust kernel driver for NVIDIA GPUs, load it on an 8 GB RTX 3050 beside NVIDIA's own 580 libraries, and serve Gemma 4 E2B on it with llama.cpp.
+
+What is in it:
+
+- 🟢 nvdriver built from source in 1 minute 35 seconds.
+- 🟢 NVIDIA's own nvidia-smi and libcuda ran on it unmodified.
+- 🟢 The CUDA check returned 16,777,216 results with zero mismatches.
+- 🟢 NVIDIA's own driver loaded again afterwards, without a reboot.
+
+dev.to (Google Developer Experts): https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh
+Medium: PENDING
+Substack: PENDING
+GitHub: https://github.com/xbill9/nvdriver-rtx3050-gemma4

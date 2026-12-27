@@ -2,7 +2,7 @@
 
 Status: both arms done 2026-12-22. Results in REPORT.md.
 
-Same llama.cpp build (d1044bc82), same GGUFs (sha256 checked against tpu.env), same
+Same llama.cpp build (7182ef71e), same GGUFs (sha256 checked against tpu.env), same
 `spec_ab.py` (arms: none, q4x-n2, q4x-n2-again; 6 prompts, greedy x3 + 1 sampled, 256 tokens,
 -c 8192 --parallel 1, GPU cooled to <=40 C per arm). The kernel driver and the NVIDIA
 userspace it needs are the variable: nvidia_rs speaks GSP-RM 580.178.04, so its arm runs
