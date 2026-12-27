@@ -31,6 +31,4 @@ advocu-ARTICLE-1-HOWTO-cover.webp (1200x675 WebP, 79 KB, from linkedin-article-c
 ---
 draft id: 6b307b46fbc122238bddafcf
 
-The draft is in app.advocu.com -> My activities -> Drafts. The API has no
-image field and no submit: open the draft, attach the cover on step 2,
-read it back, then Submit.
+submitted: 2026-12-27T02:46:31Z, activity id 6b307c07aa130f14541286e7
