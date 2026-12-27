@@ -3,7 +3,7 @@ title: "Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050, Step by Step"
 published: false
 description: "Build nvdriver, a clean-room Rust kernel driver for NVIDIA GPUs, load it on an 8 GB RTX 3050 beside NVIDIA's own 580 libraries, and serve Gemma 4 E2B on it with llama.cpp."
 tags: gemma, nvidia, rust, llamacpp
-cover_image: https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/docs/devto-cover.708fa03f.jpg
+cover_image: https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/devto-cover.708fa03f.jpg
 series: "Gemma 4 on a Rust GPU Driver"
 ---
 
@@ -108,7 +108,7 @@ $ ls -la kernel-open/*.ko
 The module loads only on the kernel it was built for. Compare its `vermagic` with `uname -r`:
 
 ```plaintext
-$ /sbin/modinfo kernel-open/nvidia_rs.ko | grep -E '^(vermagic|version)'
+$ /sbin/modinfo kernel-open/nvidia_rs.ko | grep -E "^(vermagic|version)"
 version:        0.4.0
 vermagic:       7.4.0-rc7-xbill-hsw+ SMP preempt mod_unload
 $ uname -r
