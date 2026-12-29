@@ -1,0 +1,15 @@
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success |  
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success |  
+{"arm": "plain", "offset": 0, "max_mem": "7001 MHz", "tok_s": 118.1, "changed": 0, "responses": 18}
+nvml 2000 set 2000 Success | offset 2000 Success | allowed -2000 6000 Success |  
+{"arm": "plain", "offset": 2000, "max_mem": "8001 MHz", "tok_s": 129.6, "changed": 0, "responses": 18}
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success |  
+{"arm": "plain", "offset": 0, "max_mem": "7001 MHz", "tok_s": 117.89, "changed": 0, "responses": 18}
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success |  
+{"arm": "drafter", "offset": 0, "max_mem": "7001 MHz", "tok_s": 170.13, "changed": 0, "responses": 18}
+nvml 2000 set 2000 Success | offset 2000 Success | allowed -2000 6000 Success |  
+{"arm": "drafter", "offset": 2000, "max_mem": "8001 MHz", "tok_s": 174.98, "changed": 0, "responses": 18}
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success |  
+{"arm": "drafter", "offset": 0, "max_mem": "7001 MHz", "tok_s": 169.75, "changed": 0, "responses": 18}
+nvml 0 set 0 Success | offset 0 Success | allowed -2000 6000 Success |  
+{"mode": "speed", "driver": "615.78.08", "started": "2026-12-28T19:56:33-0500", "arms": [{"arm": "plain", "offset": 0, "max_mem": "7001 MHz", "tok_s": 118.1, "changed": 0, "responses": 18}, {"arm": "plain", "offset": 2000, "max_mem": "8001 MHz", "tok_s": 129.6, "changed": 0, "responses": 18}, {"arm": "plain", "offset": 0, "max_mem": "7001 MHz", "tok_s": 117.89, "changed": 0, "responses": 18}, {"arm": "drafter", "offset": 0, "max_mem": "7001 MHz", "tok_s": 170.13, "changed": 0, "responses": 18}, {"arm": "drafter", "offset": 2000, "max_mem": "8001 MHz", "tok_s": 174.98, "changed": 0, "responses": 18}, {"arm": "drafter", "offset": 0, "max_mem": "7001 MHz", "tok_s": 169.75, "changed": 0, "responses": 18}], "new_kernel_errors": []}
