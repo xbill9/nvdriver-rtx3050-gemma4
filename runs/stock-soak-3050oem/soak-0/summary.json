@@ -1,0 +1,15 @@
+{
+ "mode": "soak",
+ "driver": "615.78.08",
+ "started": "2026-12-28T20:01:12-0500",
+ "offset": 0,
+ "minutes": 60.0,
+ "ref_changed": 0,
+ "max_mem_at_offset": "7001 MHz",
+ "passes": 400,
+ "responses": 2400,
+ "changed": 0,
+ "tok_s": 168.73,
+ "changed_after_reset": 0,
+ "new_kernel_errors": []
+}
