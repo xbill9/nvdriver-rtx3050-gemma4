@@ -8,8 +8,8 @@ with its exact Q4_0 MTP drafter.
 **Step by step guide: [ARTICLE-1-HOWTO.md](ARTICLE-1-HOWTO.md)**, published on
 [dev.to](https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh).
 
-**Benchmark write-up: [ARTICLE.md](ARTICLE.md).** Status: work in progress. A GSM8K/BFCL accuracy run with
-`--backend-sampling` is not finished, and the items listed in the article's Scope paragraph are not measured yet.
+**Benchmarks against NVIDIA's driver: [ARTICLE-2-BENCHMARKS.md](ARTICLE-2-BENCHMARKS.md)**, a draft. Its derived
+figures come from [`runs/part2-summary/summarize.py`](runs/part2-summary/summarize.py).
 
 | run | question | headline |
 | --- | --- | --- |
@@ -18,6 +18,10 @@ with its exact Q4_0 MTP drafter.
 | [`runs/nvdriver-memoc-3050oem`](runs/nvdriver-memoc-3050oem/REPORT.md) | memory clock offset | +2000: 1.086x; clean at +2250, every answer changes at +2500 |
 | [`runs/nvdriver-coreoc-3050oem`](runs/nvdriver-coreoc-3050oem/REPORT.md) | core clock offset | +200: prompt 1.06x, generation 1.02x |
 | [`runs/deepdive-3050oem`](runs/deepdive-3050oem/REPORT.md) | both drivers in one boot; where a token's time goes; `--backend-sampling` | drivers level within 3% / 0.6%; `--backend-sampling` 1.117x with the drafter; all settings 1.151x stock |
+| [`runs/accuracy-bs-3050oem`](runs/accuracy-bs-3050oem) | GSM8K and BFCL with `--backend-sampling`, stock driver | 90.1% and 92.5% with and without it, all answers identical; no speedup on tool calls |
+| [`runs/stock-nvml-memoc-3050oem`](runs/stock-nvml-memoc-3050oem) | memory clock offset on the stock driver, through NVML | +2000: 1.089x, identical output |
+| [`runs/stock-soak-3050oem`](runs/stock-soak-3050oem) | one hour each at 0, +1000 and +2000, stock driver | 0 of 7,314 responses changed |
+| [`runs/soak-3050oem`](runs/soak-3050oem) | one hour at +2000, nvdriver | 1 of 2,496 responses changed |
 
 ## Hardware and software
 

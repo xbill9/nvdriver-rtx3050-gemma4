@@ -1,0 +1,39 @@
+## Accuracy with and without --backend-sampling, stock 615.78.08, per-question timings
+gsm8k: 1319 questions, 1319 identical answers
+  nobs: right 1188 of 1319 = 90.1%, 524583 tokens, 195.2 tok/s, 46.0 minutes in requests
+  bs: right 1188 of 1319 = 90.1%, 524583 tokens, 224.0 tok/s, 41.7 minutes in requests
+  bs / nobs: generation 1.148x, request time saved 9.4%
+bfcl_simple: 400 questions, 400 identical answers
+  nobs: right 370 of 400 = 92.5%, 12777 tokens, 209.9 tok/s, 1.6 minutes in requests
+  bs: right 370 of 400 = 92.5%, 12777 tokens, 211.3 tok/s, 1.6 minutes in requests
+  bs / nobs: generation 1.007x, request time saved 1.2%
+requests where llama-server logged 'backend sampling is not compatible with grammar, disabling': 400
+
+## Memory offset through NVML on stock 615.78.08, no drafter, no --backend-sampling, greedy
+offset 0: 110.6 tok/s, 1.000x, 24 / 24 identical
+offset 1000: 115.9 tok/s, 1.048x, 24 / 24 identical
+offset 2000: 120.5 tok/s, 1.089x, 24 / 24 identical
+offset 0: 110.6 tok/s, 1.000x, 24 / 24 identical
+
+## Memory offset with --backend-sampling on stock
+plain: offset 0 118.1 and 117.9, offset 2000 129.6 tok/s, 1.098x
+drafter: offset 0 170.1 and 169.8, offset 2000 175.0 tok/s, 1.030x
+
+## All settings against stock defaults measured in the same-boot comparison
+plain: stock default 110.5; stock + bs + 2000 129.6 = 1.173x; nvdriver P0 + bs + 2000 131.2 = 1.187x; nvdriver / stock 1.012
+drafter: stock default 151.5; stock + bs + 2000 175.0 = 1.155x; nvdriver P0 + bs + 2000 174.2 = 1.150x; nvdriver / stock 0.996
+
+## Same-boot serving comparison, mean of two runs per driver
+stock plain: 110.50, with bs 117.80 tok/s, gain 1.066x = 1.07x
+stock draft: 151.50, with bs 169.75 tok/s, gain 1.120x = 1.12x
+nvdriver plain: 110.55, with bs 118.00 tok/s, gain 1.067x = 1.07x
+nvdriver draft: 151.65, with bs 170.00 tok/s, gain 1.121x = 1.12x
+against stock drafter default: stock draft 1.000x, stock draft-bs 1.120x, nvdriver draft 1.001x, nvdriver draft-bs 1.122x
+largest serving difference between drivers: 0.17%
+all settings, drafter: stock 1.15x, nvdriver 1.15x
+
+## One-hour runs, drafter and --backend-sampling, greedy, six prompts
+stock +0: 2400 responses, 0 changed, 168.7 tok/s, P2, memory 6801 MHz, mean 110.9 W, max 66 C
+stock +1000: 2442 responses, 0 changed, 171.4 tok/s, P2, memory 7301 MHz, mean 112.9 W, max 67 C
+stock +2000: 2472 responses, 0 changed, 173.5 tok/s, P2, memory 7801 MHz, mean 114.5 W, max 67 C
+nvdriver +2000: 2496 responses, 1 changed, 175.0 tok/s, P0, memory 8000 MHz, mean 115.9 W, max 66 C; changed: facts at minute 7.6
