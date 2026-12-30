@@ -1,0 +1,13 @@
+nvdriver (nvidia_rs.ko) is a clean-room, open-source Linux kernel driver for NVIDIA GPUs, written in Rust. Part 1 built it, loaded it on an 8 GB RTX 3050, and served Gemma 4 E2B on it with llama.cpp.
+
+This article provides a step by step comparison with NVIDIA's own driver on the same card: speed, clock settings, where the time goes in each token, and an hour of continuous serving with every answer checked.
+
+https://github.com/xbill9/nvdriver-rtx3050-gemma4
+
+Dev.to is here: https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj
+
+Medium is here: https://medium.com/@xbill999/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-dd21cc902b5a
+
+Substack is here: https://xbill9.substack.com/p/a-rust-gpu-driver-against-nvidias
+
+My LinkedIn post is here: https://www.linkedin.com/feed/update/urn:li:activity:7544044299798306816/

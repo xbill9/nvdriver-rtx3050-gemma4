@@ -4,3 +4,4 @@ builder = SKIP
 substack = https://xbill9.substack.com/p/a-rust-gpu-driver-against-nvidias
 linkedin-article = https://www.linkedin.com/pulse/rust-gpu-driver-against-nvidias-own-gemma-4-rtx-3050-side-mclean-qcbmc/
 repo = https://github.com/xbill9/nvdriver-rtx3050-gemma4
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7544044299798306816/
