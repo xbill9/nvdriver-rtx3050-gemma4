@@ -1,0 +1,15 @@
+A Rust GPU Driver Against NVIDIA's Own: Gemma 4 on an RTX 3050, Side by Side
+
+nvdriver, a clean-room Rust kernel driver, served Gemma 4 E2B at the same speed as NVIDIA's own driver on an RTX 3050, with identical answers. One llama.cpp flag added 12% on both. A memory clock offset added 3%.
+
+What is in it:
+
+- 🟢 Both drivers served at the same speed, within 0.2%, with identical answers.
+- 🟢 --backend-sampling gave 1.12x with the drafter on both drivers.
+- 🟢 GSM8K stayed at 90.1% and BFCL simple at 92.5% with the flag on.
+- 🟢 NVIDIA's driver ran for an hour at +2000 and all 2,472 answers stayed the same.
+
+dev.to (Google Developer Experts): https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj
+Medium: https://medium.com/@xbill999/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-dd21cc902b5a
+Substack: https://xbill9.substack.com/p/a-rust-gpu-driver-against-nvidias
+GitHub: https://github.com/xbill9/nvdriver-rtx3050-gemma4

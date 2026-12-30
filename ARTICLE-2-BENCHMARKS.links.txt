@@ -1,0 +1,6 @@
+devto-gde = https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj
+medium = https://medium.com/@xbill999/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-dd21cc902b5a
+builder = SKIP
+substack = https://xbill9.substack.com/p/a-rust-gpu-driver-against-nvidias
+linkedin-article = https://www.linkedin.com/pulse/rust-gpu-driver-against-nvidias-own-gemma-4-rtx-3050-side-mclean-qcbmc/
+repo = https://github.com/xbill9/nvdriver-rtx3050-gemma4
