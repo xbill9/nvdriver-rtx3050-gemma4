@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>A Rust GPU Driver Against NVIDIA's Own: Gemma 4 on an RTX 3050, Side by Side</title>
+  <meta name="description" content="nvdriver, a clean-room Rust kernel driver, served Gemma 4 E2B at the same speed as NVIDIA&#x27;s own driver on an RTX 3050, with identical answers. One llama.cpp flag added 12% on both. A memory clock offset added 3%." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>nvdriver (<code>nvidia_rs.ko</code>) is a clean-room, open-source
+Linux kernel driver for NVIDIA GPUs, written in Rust. <a
+href="https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh">Part
+1</a> built it, loaded it on an 8 GB RTX 3050, and served Gemma 4 E2B on
+it with llama.cpp.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/devto-cover.0ced49be.jpg" alt="A Rust GPU Driver Against NVIDIA&#x27;s Own: Gemma 4 on an RTX 3050, Side by Side" /></figure>
+<p>This article provides a step by step comparison with NVIDIA's own
+driver on the same card: speed, clock settings, where the time goes in
+each token, and an hour of continuous serving with every answer
+checked.</p>
+<p><a
+href="https://github.com/xbill9/nvdriver-rtx3050-gemma4">https://github.com/xbill9/nvdriver-rtx3050-gemma4</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>The two drivers serve Gemma 4 at the same speed.</strong>
+With the card moved between them in one boot, every serving result was
+within 0.2%, and all answers were identical.</p>
+<p><strong>One llama.cpp flag is the biggest gain, and it works on
+both.</strong> <code>--backend-sampling</code> picks each token on the
+GPU. It raised generation from 151.5 to 169.8 tokens per second on
+NVIDIA's driver, and from 151.7 to 170.0 on nvdriver.</p>
+<p><strong>Both drivers accept a memory clock offset.</strong> With the
+flag and a +2000 offset, NVIDIA's driver reached 175.0 tokens per second
+and nvdriver 174.2, about 1.15x NVIDIA's defaults.</p>
+<p><strong>A memory overclock can change answers with no error.</strong>
+At +2500 on nvdriver, all 24 answers changed while the kernel log stayed
+clean. At +2000 for an hour, nvdriver changed 1 answer in 2,496 and
+NVIDIA's driver changed 0 in 2,472.</p>
+<hr />
+<h4 id="what-runs-where">What Runs Where?</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-1.png"
+alt="Table: GPU, CPU and memory, System, NVIDIA&#39;s driver" /></p>
+<p>The speed tests send six prompts (code, chat, story, explanation,
+facts, summary), one at a time. Replies are 256 tokens at temperature 0,
+with the prompt cache off. Each prompt runs three times. A speed in this
+article is the median per prompt, averaged over the six with a geometric
+mean.</p>
+<p>At temperature 0 the same setup should give the same text every time,
+so every answer is also compared byte for byte.</p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>nvdriver built and working, from <a
+href="https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh">Part
+1</a></li>
+<li>NVIDIA's own driver, built for the same kernel</li>
+<li><code>llama-server</code> with CUDA, and the two Gemma 4 files from
+Part 1</li>
+<li>Root access, and SSH to the machine</li>
+</ul>
+<hr />
+<h4 id="step-1--swap-drivers-without-a-reboot">Step 1 — Swap Drivers
+Without a Reboot</h4>
+<p><code>switch.sh</code>, in this article's repository, unloads one
+driver and loads the other:</p>
+<pre class="bash"><code>sudo bash runs/deepdive-3050oem/switch.sh stock   # NVIDIA 615.78.08
+sudo bash runs/deepdive-3050oem/switch.sh rs      # nvdriver</code></pre>
+<p>The last line it prints names the driver that has the card:</p>
+<pre class="plaintext"><code>    Kernel driver in use: nvidia_rs</code></pre>
+<p>The build paths and the GPU's PCI address are set at the top of the
+script for this machine. Change them for yours.</p>
+<hr />
+<h4 id="step-2--compare-the-two-drivers">Step 2 — Compare the Two
+Drivers</h4>
+<p>The order was NVIDIA, nvdriver, NVIDIA, nvdriver, in one boot. The
+kernel, card, model and <code>llama-server</code> binary stayed the
+same:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-2.png"
+alt="Table: NVIDIA 615.78.08, nvdriver, nvdriver / NVIDIA" /></p>
+<p>All answers were identical across the four runs.</p>
+<p>Below the model, a small CUDA test timed the operations llama.cpp
+repeats for every token:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-3.png"
+alt="Table: operation, NVIDIA, nvdriver, nvdriver / NVIDIA" /></p>
+<p>The largest gap in that table is 0.16 µs. One generated token takes
+about 9,000 µs.</p>
+<hr />
+<h4 id="step-3--find-where-the-time-goes">Step 3 — Find Where the Time
+Goes</h4>
+<p>An Nsight Systems trace shows when the GPU is working and when it
+waits. The numbers are nearly the same on both drivers:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-4.png"
+alt="Table: NVIDIA, nvdriver" /></p>
+<p>With the drafter, the GPU waits for more than a quarter of every
+step. CPU samples taken in those gaps show the main causes:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-5.png"
+alt="Table: what the CPU was doing, share" /></p>
+<p>Gemma 4's vocabulary has 262,144 entries. By default, llama.cpp
+copies a score for every entry to the CPU and picks the next token
+there.</p>
+<hr />
+<h4 id="step-4--pick-tokens-on-the-gpu">Step 4 — Pick Tokens on the
+GPU</h4>
+<p><code>--backend-sampling</code> moves that work to the GPU. llama.cpp
+labels it experimental. Add it to the <code>llama-server</code> command
+from Part 1:</p>
+<pre class="bash"><code>~/llama.cpp/build/bin/llama-server -m ~/models/gemma-4-E2B-it-q4_0-exact.gguf \
+  --host 127.0.0.1 --port 8099 -ngl 99 -c 8192 -fa 1 --parallel 1 --reasoning off \
+  -ot &#39;per_layer_token_embd\.weight=CUDA0&#39; \
+  -md ~/models/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf \
+  --spec-type draft-mtp -ngld all --spec-draft-n-max 2 \
+  --backend-sampling</code></pre>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-6.png"
+alt="Table: without, with, gain" /></p>
+<p>The answers were identical with and without the flag.</p>
+<hr />
+<h4 id="step-5--check-the-flag-on-real-questions">Step 5 — Check the
+Flag on Real Questions</h4>
+<p>Two standard tests ran with the flag off and on, using NVIDIA's
+driver and the drafter. GSM8K is 1,319 grade-school math problems. BFCL
+simple is 400 tool calls.</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-7.png"
+alt="Table: flag off, flag on" /></p>
+<p>All 1,319 math answers were the same text with the flag on, generated
+1.148x as fast.</p>
+<hr />
+<h4 id="mag_right-tip-tool-calls-do-not-get-the-speedup">🔎 Tip: Tool
+Calls Do Not Get the Speedup</h4>
+<p>The tool-call test shows almost no gain, and the server log says why.
+This line appears for all 400 requests:</p>
+<pre class="plaintext"><code>common_sampler_init: backend sampling is not compatible with grammar, disabling</code></pre>
+<p>llama.cpp uses a grammar to keep a tool call in the right format, and
+it returns to picking tokens on the CPU for those requests. An agent
+that mostly calls tools will see little from this flag. Its plain-text
+replies still speed up.</p>
+<hr />
+<h4 id="step-6--raise-the-memory-clock">Step 6 — Raise the Memory
+Clock</h4>
+<p>Generating a token means reading most of the model from GPU memory,
+so memory speed matters. Both drivers can raise it.</p>
+<p>On nvdriver, it is a file that can be written while the driver
+runs:</p>
+<pre class="bash"><code>echo 2000 | sudo tee /sys/module/nvidia_rs/parameters/mem_clk_offset_mhz</code></pre>
+<p>On NVIDIA's driver, it is a call to the NVML library.
+<code>nvml-mem.py</code> in the repository makes it:</p>
+<pre class="plaintext"><code>$ sudo python3 runs/stock-nvml-memoc-3050oem/nvml-mem.py set 2000
+set 2000 Success
+offset 2000 Success
+allowed -2000 6000 Success</code></pre>
+<p>An offset of 2000 raises the reported clock by 1,000 MHz. Results
+without the drafter and without <code>--backend-sampling</code>:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-8.png"
+alt="Table: offset, NVIDIA, gain, nvdriver, gain" /></p>
+<p>All 24 answers at each step matched the ones at offset 0, on both
+drivers.</p>
+<hr />
+<h4
+id="mag_right-tip-nvidias-driver-lowers-the-memory-clock-for-cuda">🔎
+Tip: NVIDIA's Driver Lowers the Memory Clock for CUDA</h4>
+<p>nvdriver starts about 2% ahead in that table because of one setting.
+During CUDA work, NVIDIA's driver holds the card in a lower power state,
+P2, with memory at 6,801 MHz. nvdriver can keep it in P0 at 7,000
+MHz:</p>
+<pre class="bash"><code>sudo insmod kernel-open/nvidia_rs.ko runtime_engines=1 &#39;pci_target=*&#39; disable_cuda_p2=1</code></pre>
+<p>On nvdriver, that setting alone gave 1.018x without the drafter and
+1.004x with it.</p>
+<hr />
+<h4 id="step-7--find-where-the-overclock-breaks">Step 7 — Find Where the
+Overclock Breaks</h4>
+<p>The offset was raised further on nvdriver, in two more runs that each
+started again from offset 0:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-9.png"
+alt="Table: offset, memory clock, speed, identical answers" /></p>
+<p>At +2500 the server kept running and the kernel log stayed clean. The
+replies read well. This is the same line at offset 0 and at +2500:</p>
+<pre class="plaintext"><code>     0: ... it is home to Olympus Mons, the largest volcano and tallest mountain in the solar system.
+ +2500: ... it is home to Olympus Mons, the largest volcano in the solar system.</code></pre>
+<p>Comparing the text with a run at normal clocks is what showed the
+change. Offsets above +2000 were not tested on NVIDIA's driver.</p>
+<hr />
+<h4 id="step-8--serve-for-an-hour">Step 8 — Serve for an Hour</h4>
+<p>Each run below is one hour of requests, with the drafter and
+<code>--backend-sampling</code> on. Every answer was compared with one
+made at offset 0:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-10.png"
+alt="Table: memory clock, speed, answers, changed" /></p>
+<p>The card stayed at or below 67 °C, and the kernel log showed no GPU
+errors in any run.</p>
+<p>The changed answer came 7.6 minutes into the nvdriver run, on the
+planets prompt. The other 2,495 matched. One event is too few to say
+which part caused it. The same +2000 offset runs the memory about 200
+MHz faster on nvdriver, because the card stays in P0. nvdriver was not
+run for an hour at a lower offset.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>Generation speed with the drafter on:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-rtx3050-gemma4/main/medium/img/article-2-benchmarks-table-11.png"
+alt="Table: setup, tok/s, against NVIDIA&#39;s defaults" /></p>
+<p>Without the drafter, the full settings reach 129.6 tokens per second
+on NVIDIA's driver and 131.2 on nvdriver, from 110.5.</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>For speed, either one. The two drivers are level at defaults and
+level when tuned.</p>
+<p>NVIDIA's driver is the easier choice for a card that has to serve
+every day. It uses the libraries the system already has, and it ran for
+an hour at +2000 with every answer unchanged.</p>
+<p>nvdriver suits anyone who wants a GPU driver in Rust that they can
+read, build and change. It runs NVIDIA's own CUDA libraries at full
+speed, and its clock settings are plain files and module options.</p>
+<p>On either driver, start with <code>--backend-sampling</code>. It
+gives about 12% with the drafter and leaves the clocks alone. The memory
+offset adds about 3% more, and needs its answers checked.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to compare a Rust GPU driver with
+NVIDIA's own while serving Gemma 4 on an RTX 3050. The key to the
+solution was moving one card between both drivers in the same boot and
+comparing every answer byte for byte. The results were:</p>
+<ul>
+<li>🟢 Both drivers served at the same speed, within 0.2%, with
+identical answers.</li>
+<li>🟢 <code>--backend-sampling</code> gave 1.12x with the drafter on
+both drivers.</li>
+<li>🟢 GSM8K stayed at 90.1% and BFCL simple at 92.5% with the flag
+on.</li>
+<li>🟢 NVIDIA's driver ran for an hour at +2000 and all 2,472 answers
+stayed the same.</li>
+<li>⚠️ nvdriver changed one answer out of 2,496 in its hour at
++2000.</li>
+<li>⚠️ At +2500 on nvdriver every answer changed, with no error
+reported.</li>
+<li>❌ Tool calls get no speedup from
+<code>--backend-sampling</code>.</li>
+</ul>
+<p>Scope: one RTX 3050 OEM in one machine, one request at a time, from
+2026-12-22 to 2026-12-28. The driver comparison in Steps 2 and 4 is from
+one boot. The clock, accuracy and one-hour runs are from separate boots,
+and NVIDIA's ran on a build of the same kernel source without the nova
+driver. GSM8K and BFCL ran on NVIDIA's driver only. Long prompts and
+several requests at once were not tested.</p>
+<p>The strategy for comparing an independent GPU driver with NVIDIA's
+own was validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh">Part
+1: Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050</a></li>
+<li><a
+href="https://github.com/xbill9/nvdriver-rtx3050-gemma4">nvdriver-rtx3050-gemma4
+on GitHub</a></li>
+<li><a href="https://github.com/nvdriver/nvdriver">nvdriver on
+GitHub</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 GGUF of Gemma 4 E2B</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf">Exact
+Q4_0 drafter for Gemma 4 E2B</a></li>
+<li><a href="https://developer.nvidia.com/nsight-systems">Nsight
+Systems</a></li>
+</ul>
+</body>
+</html>

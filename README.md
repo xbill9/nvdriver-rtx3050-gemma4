@@ -8,7 +8,7 @@ with its exact Q4_0 MTP drafter.
 **Step by step guide: [ARTICLE-1-HOWTO.md](ARTICLE-1-HOWTO.md)**, published on
 [dev.to](https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh).
 
-**Benchmarks against NVIDIA's driver: [ARTICLE-2-BENCHMARKS.md](ARTICLE-2-BENCHMARKS.md)**, a draft. Its derived
+**Benchmarks against NVIDIA's driver: [ARTICLE-2-BENCHMARKS.md](ARTICLE-2-BENCHMARKS.md)**. Its derived
 figures come from [`runs/part2-summary/summarize.py`](runs/part2-summary/summarize.py).
 
 | run | question | headline |
