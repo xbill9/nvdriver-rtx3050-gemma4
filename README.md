@@ -1,5 +1,7 @@
 # nvdriver on an RTX 3050, serving Gemma 4 E2B with llama.cpp
 
+> **Moved.** This rig now lives in [`nvdriver-dev/local-llamacpp-3050oem-2b-q4_0`](https://github.com/xbill9/nvdriver-dev/tree/main/local-llamacpp-3050oem-2b-q4_0), with its history. This repository stays online for the pages that link to it.
+
 nvdriver (`nvidia_rs.ko`, [github.com/nvdriver/nvdriver](https://github.com/nvdriver/nvdriver)) is a clean-room Rust
 kernel driver for NVIDIA GPUs. This repository holds every script, raw result and report from testing it against
 NVIDIA's own 615.78.08 driver on one RTX 3050 OEM. The workload is Gemma 4 E2B (exact Q4_0 GGUF), served by llama.cpp
